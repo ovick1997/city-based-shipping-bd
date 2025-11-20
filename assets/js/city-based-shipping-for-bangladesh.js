@@ -1,11 +1,11 @@
 /* global jQuery */
 /**
- * City Based Shipping front‑end helper.
+ * City Based Shipping front‑end helper for Bangladesh.
  *
  * Listens for changes on common city and state inputs during the WooCommerce
  * checkout process and triggers an update of the cart totals so that
- * shipping rates refresh immediately.  This file intentionally uses
- * unobtrusive jQuery event binding and supports select2‑enhanced fields.
+ * shipping rates refresh immediately.  Supports select2‑enhanced fields and
+ * the ship to different address checkbox.
  */
 (function ($) {
     'use strict';

@@ -1,8 +1,8 @@
 <?php
 /**
- * City Based Shipping for Bangladesh (WooCommerce)
+ * City Based Shipping for Bangladesh 
  *
- * Adds city/state aware shipping rates to WooCommerce for Bangladeshi stores.  The plugin
+ * Adds city/state‑aware shipping rates to WooCommerce for Bangladeshi stores.  The plugin
  * automatically selects the appropriate shipping method based on whether the customer
  * is located in Dhaka or anywhere else in Bangladesh.  You can match shipping rates
  * by the instance ID of your flat rate methods or by their labels, and you can
@@ -11,22 +11,23 @@
  * options can be configured.  It also listens for changes on the checkout city
  * and state fields via JavaScript so that shipping totals update immediately.
  *
- * @package   CityBasedShippingBD
+ * @package   CityBasedShippingForBangladesh
  * @author    Md Shorov Abedin
  * @copyright Copyright (c) 2025, Md Shorov Abedin
- * @license   GPL-2.0-or-later
  *
  * @wordpress-plugin
- * Plugin Name: City Based Shipping for Bangladesh (WooCommerce)
+ * Plugin Name: City Based Shipping for Bangladesh
  * Plugin URI:  https://github.com/ovick1997/city-based-shipping-bd
- * Description: Adds city‑based shipping rates for WooCommerce stores in Bangladesh.  Automatically picks the correct rate for Dhaka vs. all other districts, with optional cost and label overrides.
- * Version:     1.0.0
+ * Description: Adds city‑based shipping rates for WooCommerce stores in Bangladesh. Automatically picks the correct rate for Dhaka vs. all other districts, with optional cost and label overrides.
+ * Version:     1.0.1
  * Author:      Md Shorov Abedin
  * Author URI:  https://shorovabedin.com
- * Text Domain: city-based-shipping-bd
+ * Text Domain: city-based-shipping-for-bangladesh
  * Domain Path: /languages
+ * License:     GPL2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires at least: 5.8
- * Tested up to: 6.5
+ * Tested up to: 6.8
  * Requires PHP: 7.4
  *
  * This program is free software: you can redistribute it and/or modify
@@ -44,10 +45,10 @@
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
-    exit;
+    exit; // Exit if accessed directly.
 }
 
-if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
+if ( ! class_exists( 'City_Based_Shipping_For_Bangladesh' ) ) {
     /**
      * Main plugin class.
      *
@@ -55,7 +56,7 @@ if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
      * front‑end scripts.  Implements the singleton pattern to avoid
      * multiple instantiations.
      */
-    class City_Based_Shipping_BD {
+    class City_Based_Shipping_For_Bangladesh {
         /**
          * Option key used to store plugin settings.
          *
@@ -68,7 +69,7 @@ if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
          *
          * @var string
          */
-        const VERSION = '1.0.0';
+        const VERSION = '1.0.1';
 
         /**
          * Singleton instance.
@@ -90,28 +91,19 @@ if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
         }
 
         /**
-         * City_Based_Shipping_BD constructor.
+         * Constructor.
          *
          * Registers hooks on instantiation.  The constructor is
          * private to enforce the singleton pattern.
          */
         private function __construct() {
-            add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
+            // No need to call load_plugin_textdomain() when hosted on WordPress.org.
             if ( is_admin() ) {
                 add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
                 add_action( 'admin_init', array( $this, 'register_settings' ) );
             }
             add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
             add_filter( 'woocommerce_package_rates', array( $this, 'filter_shipping_rates' ), 999, 2 );
-        }
-
-        /**
-         * Loads the plugin text domain for translation.
-         *
-         * @return void
-         */
-        public function load_textdomain() {
-            load_plugin_textdomain( 'city-based-shipping-bd', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
         }
 
         /**
@@ -122,10 +114,10 @@ if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
         public function add_settings_page() {
             add_submenu_page(
                 'woocommerce',
-                __( 'City Based Shipping', 'city-based-shipping-bd' ),
-                __( 'City Based Shipping', 'city-based-shipping-bd' ),
+                __( 'City Based Shipping', 'city-based-shipping-for-bangladesh' ),
+                __( 'City Based Shipping', 'city-based-shipping-for-bangladesh' ),
                 'manage_options',
-                'city-based-shipping-bd',
+                'city-based-shipping-for-bangladesh',
                 array( $this, 'render_settings_page' )
             );
         }
@@ -140,45 +132,45 @@ if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
 
             add_settings_section(
                 'city_based_shipping_bd_general',
-                __( 'General Settings', 'city-based-shipping-bd' ),
+                __( 'General Settings', 'city-based-shipping-for-bangladesh' ),
                 '__return_false',
                 'city_based_shipping_bd'
             );
 
             add_settings_field(
                 'inside_label',
-                __( 'Inside Dhaka Label', 'city-based-shipping-bd' ),
+                __( 'Inside Dhaka Label', 'city-based-shipping-for-bangladesh' ),
                 array( $this, 'render_text_field' ),
                 'city_based_shipping_bd',
                 'city_based_shipping_bd_general',
                 array(
                     'id'    => 'inside_label',
-                    'label' => __( 'This should match the label of your Dhaka flat rate method.', 'city-based-shipping-bd' ),
+                    'label' => __( 'This should match the label of your Dhaka flat rate method.', 'city-based-shipping-for-bangladesh' ),
                 )
             );
 
             add_settings_field(
                 'inside_id',
-                __( 'Inside Dhaka Method ID', 'city-based-shipping-bd' ),
+                __( 'Inside Dhaka Method ID', 'city-based-shipping-for-bangladesh' ),
                 array( $this, 'render_number_field' ),
                 'city_based_shipping_bd',
                 'city_based_shipping_bd_general',
                 array(
                     'id'    => 'inside_id',
-                    'label' => __( 'The instance ID of your Dhaka flat rate method (optional).', 'city-based-shipping-bd' ),
+                    'label' => __( 'The instance ID of your Dhaka flat rate method (optional).', 'city-based-shipping-for-bangladesh' ),
                     'type'  => 'number',
                 )
             );
 
             add_settings_field(
                 'inside_cost',
-                __( 'Inside Dhaka Cost', 'city-based-shipping-bd' ),
+                __( 'Inside Dhaka Cost', 'city-based-shipping-for-bangladesh' ),
                 array( $this, 'render_number_field' ),
                 'city_based_shipping_bd',
                 'city_based_shipping_bd_general',
                 array(
                     'id'    => 'inside_cost',
-                    'label' => __( 'Override cost for Dhaka shipping (leave empty to use WooCommerce cost).', 'city-based-shipping-bd' ),
+                    'label' => __( 'Override cost for Dhaka shipping (leave empty to use WooCommerce cost).', 'city-based-shipping-for-bangladesh' ),
                     'type'  => 'number',
                     'step'  => '0.01',
                 )
@@ -186,38 +178,38 @@ if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
 
             add_settings_field(
                 'outside_label',
-                __( 'Outside Dhaka Label', 'city-based-shipping-bd' ),
+                __( 'Outside Dhaka Label', 'city-based-shipping-for-bangladesh' ),
                 array( $this, 'render_text_field' ),
                 'city_based_shipping_bd',
                 'city_based_shipping_bd_general',
                 array(
                     'id'    => 'outside_label',
-                    'label' => __( 'This should match the label of your Outside flat rate method.', 'city-based-shipping-bd' ),
+                    'label' => __( 'This should match the label of your Outside flat rate method.', 'city-based-shipping-for-bangladesh' ),
                 )
             );
 
             add_settings_field(
                 'outside_id',
-                __( 'Outside Dhaka Method ID', 'city-based-shipping-bd' ),
+                __( 'Outside Dhaka Method ID', 'city-based-shipping-for-bangladesh' ),
                 array( $this, 'render_number_field' ),
                 'city_based_shipping_bd',
                 'city_based_shipping_bd_general',
                 array(
                     'id'    => 'outside_id',
-                    'label' => __( 'The instance ID of your Outside flat rate method (optional).', 'city-based-shipping-bd' ),
+                    'label' => __( 'The instance ID of your Outside flat rate method (optional).', 'city-based-shipping-for-bangladesh' ),
                     'type'  => 'number',
                 )
             );
 
             add_settings_field(
                 'outside_cost',
-                __( 'Outside Dhaka Cost', 'city-based-shipping-bd' ),
+                __( 'Outside Dhaka Cost', 'city-based-shipping-for-bangladesh' ),
                 array( $this, 'render_number_field' ),
                 'city_based_shipping_bd',
                 'city_based_shipping_bd_general',
                 array(
                     'id'    => 'outside_cost',
-                    'label' => __( 'Override cost for Outside shipping (leave empty to use WooCommerce cost).', 'city-based-shipping-bd' ),
+                    'label' => __( 'Override cost for Outside shipping (leave empty to use WooCommerce cost).', 'city-based-shipping-for-bangladesh' ),
                     'type'  => 'number',
                     'step'  => '0.01',
                 )
@@ -225,13 +217,13 @@ if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
 
             add_settings_field(
                 'override_costs',
-                __( 'Override Costs', 'city-based-shipping-bd' ),
+                __( 'Override Costs', 'city-based-shipping-for-bangladesh' ),
                 array( $this, 'render_checkbox_field' ),
                 'city_based_shipping_bd',
                 'city_based_shipping_bd_general',
                 array(
                     'id'    => 'override_costs',
-                    'label' => __( 'Check to override the WooCommerce flat rate costs with the amounts above.', 'city-based-shipping-bd' ),
+                    'label' => __( 'Check to override the WooCommerce flat rate costs with the amounts above.', 'city-based-shipping-for-bangladesh' ),
                 )
             );
         }
@@ -336,7 +328,7 @@ if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
             }
             ?>
             <div class="wrap">
-                <h1><?php esc_html_e( 'City Based Shipping', 'city-based-shipping-bd' ); ?></h1>
+                <h1><?php esc_html_e( 'City Based Shipping', 'city-based-shipping-for-bangladesh' ); ?></h1>
                 <form action="options.php" method="post">
                     <?php
                     settings_fields( 'city_based_shipping_bd' );
@@ -362,45 +354,40 @@ if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
                 return;
             }
             wp_register_script(
-                'city-based-shipping-bd',
-                plugins_url( 'assets/js/city-based-shipping-bd.js', __FILE__ ),
+                'city-based-shipping-for-bangladesh',
+                plugins_url( 'assets/js/city-based-shipping-for-bangladesh.js', __FILE__ ),
                 array( 'jquery' ),
                 self::VERSION,
                 true
             );
-            wp_enqueue_script( 'city-based-shipping-bd' );
+            wp_enqueue_script( 'city-based-shipping-for-bangladesh' );
         }
 
         /**
          * Determines whether the destination address is in Dhaka.
          *
-         * The logic examines the WooCommerce package, falling back to the
-         * customer\'s shipping/billing data if necessary.  It checks the
-         * destination state for the ISO 3166‑2 code `BD-13` and also
-         * performs a case‑insensitive comparison of the city name
-         * against “Dhaka” in both English and Bangla.
+         * Checks the WooCommerce package, and falls back to the
+         * customer’s shipping/billing data if necessary.  It checks the
+         * destination state for the ISO 3166‑2 code `BD-13` (or just `13`) and
+         * performs a case‑insensitive comparison of the city name against
+         * “Dhaka” in both English and Bangla.
          *
          * @param array $package Shipping package passed from WooCommerce.
          * @return bool True if the destination is Dhaka, otherwise false.
          */
         protected function is_destination_dhaka( $package ) {
-            // Check destination state (BD-13 or 13 accepted).
             if ( isset( $package['destination']['state'] ) && ! empty( $package['destination']['state'] ) ) {
                 $state = strtoupper( $package['destination']['state'] );
                 if ( 'BD-13' === $state || '13' === $state ) {
                     return true;
                 }
             }
-
-            // Check destination city for "Dhaka" or "ঢাকা".
             if ( isset( $package['destination']['city'] ) && $package['destination']['city'] ) {
                 $city = mb_strtolower( $package['destination']['city'], 'UTF-8' );
                 if ( false !== strpos( $city, 'dhaka' ) || false !== strpos( $city, 'ঢাকা' ) ) {
                     return true;
                 }
             }
-
-            // Fall back to customer shipping data.
             if ( WC()->customer ) {
                 $state = WC()->customer->get_shipping_state();
                 $city  = WC()->customer->get_shipping_city();
@@ -431,12 +418,10 @@ if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
             if ( ! is_array( $rates ) ) {
                 return $rates;
             }
-
             $options = get_option( self::OPTION_KEY );
             if ( ! is_array( $options ) ) {
                 $options = array();
             }
-
             $inside_label  = isset( $options['inside_label'] ) ? trim( $options['inside_label'] ) : '';
             $outside_label = isset( $options['outside_label'] ) ? trim( $options['outside_label'] ) : '';
             $inside_id     = isset( $options['inside_id'] ) ? (int) $options['inside_id'] : 0;
@@ -447,7 +432,6 @@ if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
 
             $is_dhaka = $this->is_destination_dhaka( $package );
             $keep     = array();
-
             foreach ( $rates as $rate_id => $rate ) {
                 $match     = false;
                 $method_id = 0;
@@ -461,7 +445,6 @@ if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
                     }
                 }
                 $label_lc = mb_strtolower( $rate->get_label(), 'UTF-8' );
-
                 if ( $is_dhaka ) {
                     if ( $inside_id && $method_id === $inside_id ) {
                         $match = true;
@@ -509,5 +492,5 @@ if ( ! class_exists( 'City_Based_Shipping_BD' ) ) {
     }
 }
 
-// Initialize the plugin.
-City_Based_Shipping_BD::instance();
+// Initialise plugin.
+City_Based_Shipping_For_Bangladesh::instance();
